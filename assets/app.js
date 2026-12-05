@@ -361,11 +361,21 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
           <div class="ctas"><a class="btn btn-red" href="#shop">${esc(t('shop_now'))}${ic('chev', 'flip')}</a><a class="btn btn-line" href="${esc(waLink(t('wa_hello')))}" target="_blank" rel="noopener">${ic('chat')}${esc(t('chat_whatsapp'))}</a></div>
           <div class="usp"><span>${ic('truck')}${esc(t('trust1'))}</span><span>${ic('shield')}${esc(t('trust2'))}</span><span>${ic('chat')}${esc(t('trust4'))}</span></div>
         </div>${viewfinder(st)}</div></section>
-      ${S.cats.length ? `<section class="band"><div class="wrap"><div class="sh"><h2>${esc(t('shop_by_cat'))}</h2><a href="#shop">${esc(t('view_all'))}${ic('chev', 'flip')}</a></div>
-        <div class="cats">${sortedCats().map((c) => `<a class="cat" href="#c-${esc(c.id)}">${ic(c.icon)}<span>${esc(L(c, 'name'))}</span>${S.loaded ? `<small>${esc(t('count_products', { n: countIn(c.id) }))}</small>` : ''}</a>`).join('')}</div></div></section>` : ''}
+      ${marquee()}
       ${body}
       <section class="band"><div class="wrap"><div class="sh"><h2>${esc(t('steps_title'))}</h2></div>
         <div class="steps">${steps.map(([i, k]) => `<div class="step">${ic(i)}<div><b>${esc(t(k + '_t'))}</b><p>${esc(t(k))}</p></div></div>`).join('')}</div></div></section>`;
+  }
+  // Moving strip of the store's brands (taken from the products), under the hero
+  function marquee() {
+    const count = {};
+    S.prods.forEach((p) => { const b = String(p.brand || '').trim(); if (b) count[b] = (count[b] || 0) + 1; });
+    const brands = Object.keys(count).sort((x, y) => count[y] - count[x]);
+    if (!brands.length) return '';
+    let list = brands;
+    while (list.length < 14) list = list.concat(brands);
+    const row = (hidden) => list.map((b) => `<button class="mq-i" data-act="brand" data-b="${esc(b)}" ${hidden ? 'tabindex="-1"' : ''}>${esc(b)}</button><svg class="mq-s" viewBox="0 0 100 100" aria-hidden="true"><path d="${MARK_D}"/></svg>`).join('');
+    return `<section class="mq" aria-label="${esc(t('brands'))}"><div class="mq-t"><div class="mq-g">${row(false)}</div><div class="mq-g" aria-hidden="true">${row(true)}</div></div></section>`;
   }
   function search(list, q) {
     const toks = norm(q).split(' ').filter(Boolean);
@@ -995,6 +1005,7 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
         break;
       }
       case 'clearq': S.q = ''; renderView(); break;
+      case 'brand': S.brand = a.dataset.b || ''; S.q = ''; if (route().name === 'shop') renderView(); else location.hash = '#shop'; break;
       case 'guest': S.co.guest = true; S.auth.next = ''; if (route().name === 'checkout') renderView(); else location.hash = S.cart.length ? '#checkout' : '#shop'; break;
       case 'loginnext': S.auth.next = a.dataset.next || ''; S.auth.tab = 'login'; location.hash = '#login'; break;
       case 'atab': S.auth.tab = a.dataset.t; S.auth.errs = {}; S.auth.err = ''; renderView(); break;
@@ -1108,6 +1119,8 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     $$('.thumbs button').forEach((b, k) => b.classList.toggle('on', k === i));
   }
   function afterRender(r) {
+    const nw = $('.nav .wrap');
+    if (nw) nw.classList.toggle('ovf', nw.scrollWidth > nw.clientWidth + 4);
     if (r.name === 'p') {
       const box = $('[data-slides]');
       if (box && box.children.length > 1) {

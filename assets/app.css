@@ -112,7 +112,9 @@ select.in{appearance:none;padding-inline-end:42px;background:var(--card) url("da
 .nav{background:var(--bg);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 .nav .wrap::-webkit-scrollbar{display:none}
-.nav a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:50px;padding-inline:12px;font-weight:600;font-size:15px;color:var(--ink2);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.nav a{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:50px;padding-inline:10px;font-weight:600;font-size:14.5px;color:var(--ink2);border-bottom:2.5px solid transparent;margin-bottom:-1px}
+.nav .wrap.ovf{-webkit-mask-image:linear-gradient(to left,transparent,#000 56px);mask-image:linear-gradient(to left,transparent,#000 56px)}
+[dir=rtl] .nav .wrap.ovf{-webkit-mask-image:linear-gradient(to right,transparent,#000 56px);mask-image:linear-gradient(to right,transparent,#000 56px)}
 .nav a .ic{width:19px;height:19px}
 .nav a:hover{color:var(--ink)}
 .nav a.on{color:var(--ink);border-bottom-color:var(--red)}
@@ -142,6 +144,18 @@ select.in{appearance:none;padding-inline-end:42px;background:var(--card) url("da
 .vf .bat{display:inline-block;width:28px;height:13px;border:2px solid currentColor;border-radius:3px;position:relative}
 .vf .bat::before{content:"";position:absolute;inset:2px 7px 2px 2px;background:currentColor}
 .vf .fbox{position:absolute;left:50%;top:50%;width:60%;height:62%;translate:-50% -50%;border:1.5px solid rgba(255,255,255,.18);border-radius:8px}
+
+/* brand strip */
+.mq{background:var(--red);color:#fff;overflow:hidden;direction:ltr}
+.mq-t{display:flex;width:max-content;animation:mq 42s linear infinite}
+.mq:hover .mq-t,.mq:focus-within .mq-t{animation-play-state:paused}
+.mq-g{display:flex;align-items:center;flex:none}
+.mq-i{font:700 clamp(26px,3.2vw,40px)/1 var(--fd);letter-spacing:.03em;text-transform:uppercase;padding:20px 28px;color:#fff;white-space:nowrap}
+.mq-i:hover{color:#1b1c1e}
+.mq-i:focus-visible{outline-color:#fff}
+.mq-s{width:20px;height:20px;fill:rgba(255,255,255,.6);flex:none}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.mq{overflow-x:auto}}
 
 /* sections */
 .band{padding-block:clamp(32px,5vw,64px)}

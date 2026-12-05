@@ -3,14 +3,15 @@
 //  Paste your Firebase web app config here
 //  (Firebase console → Project settings → Your apps → Web app → SDK setup and configuration → Config).
 //  While apiKey is empty the store runs in DEMO mode with sample products saved in the browser only.
+//  These values identify the project; they are not secret. Access is protected by firestore.rules.
 // ─────────────────────────────────────────────────────────────
 export const firebaseConfig = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyBIUW27hMRf3spPG7aLOSF7LaiYQCiV1Vw",
+  authDomain: "cameratcom.firebaseapp.com",
+  projectId: "cameratcom",
+  storageBucket: "cameratcom.firebasestorage.app",
+  messagingSenderId: "330586657406",
+  appId: "1:330586657406:web:60cb57c168fdadbffd7e2f",
 };
 
 // Show the "Continue with Google" button (enable Google in Firebase → Authentication → Sign-in method).
