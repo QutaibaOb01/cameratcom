@@ -1,7 +1,7 @@
 // CAMERATCOM storefront + admin panel. Hash routes: #shop, #c-<id>, #p-<id>, #deals, #cart, #checkout,
 // #done, #login, #account, #wishlist, #admin-<tab>.
 import { firebaseConfig, enableGoogleSignIn, useEmulators } from '../firebase-config.js';
-import { DICT, GOVS, DEFAULT_SETTINGS, STARTER_CATS } from './i18n.js';
+import { DICT, DEFAULT_SETTINGS, DEFAULT_ZONES, STARTER_CATS } from './i18n.js';
 import { ic, art, ICON_NAMES } from './icons.js';
 import { MARK_D, WORD_D, WORD_VB } from './brand.js';
 
@@ -38,7 +38,7 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
   const L = (o, f) => (o && (o[f + '_' + S.lang] || o[f + '_' + (S.lang === 'ar' ? 'en' : 'ar')])) || '';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (n) => { const r = Math.round((Number(n) || 0) * 100) / 100; return r.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(r) ? 0 : 2, maximumFractionDigits: 2 }); };
-  const cur = () => (S.lang === 'ar' ? S.settings.currency_ar || 'د.أ' : S.settings.currency_en || 'JOD');
+  const cur = () => (S.lang === 'ar' ? S.settings.currency_ar || '₪' : S.settings.currency_en || '₪');
   const money = (n) => `${num(n)} ${cur()}`;
   const priceHTML = (n) => `<span class="price">${esc(num(n))}<small>${esc(cur())}</small></span>`;
   const digits = (s) => String(s ?? '').replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
@@ -46,16 +46,20 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
   const validPhone = (s) => /^\d{8,15}$/.test(cleanPhone(s).replace(/^\+/, ''));
   const waNumber = (s) => {
     let p = cleanPhone(s).replace(/^\+/, '').replace(/^00/, '');
-    if (/^07\d{8}$/.test(p)) p = '962' + p.slice(1); else if (/^7\d{8}$/.test(p)) p = '962' + p;
+    if (/^05[69]\d{7}$/.test(p)) p = '970' + p.slice(1); // Jawwal / Ooredoo (Palestine)
+    else if (/^05\d{8}$/.test(p)) p = '972' + p.slice(1); // Israeli mobile numbers
+    else if (/^07\d{8}$/.test(p)) p = '962' + p.slice(1); // Jordan
     return p;
   };
   const waLink = (text, to = S.settings.whatsapp) => `https://wa.me/${waNumber(to || DEFAULT_SETTINGS.whatsapp)}?text=${encodeURIComponent(text)}`;
   const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const isDark = () => { const d = document.documentElement.dataset.theme; return d ? d === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; };
-  const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString(S.lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
-  const fmtTime = (ms) => (ms ? new Date(ms).toLocaleTimeString(S.lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
-  const govName = (k) => { const g = GOVS.find((x) => x[0] === k); return g ? (S.lang === 'ar' ? g[1] : g[2]) : k || ''; };
+  const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString(S.lang === 'ar' ? 'ar-PS-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+  const fmtTime = (ms) => (ms ? new Date(ms).toLocaleTimeString(S.lang === 'ar' ? 'ar-PS-u-nu-latn' : 'en-GB', { hour: '2-digit', minute: '2-digit' }) : '');
+  const zones = () => (Array.isArray(S.settings.zones) && S.settings.zones.length ? S.settings.zones : DEFAULT_ZONES);
+  const zoneOf = (id) => zones().find((z) => z.id === id);
+  const zoneName = (id) => { const z = zoneOf(id); return z ? L(z, 'name') : id || ''; };
   const firstName = (u) => String(u.name || u.email || '').split(/[\s@]/)[0];
   const logo = () => `<svg class="mk" viewBox="0 0 100 100" aria-hidden="true"><path fill="#F2130B" d="${MARK_D}"/></svg><svg class="wm" viewBox="${WORD_VB}" role="img" aria-label="CAMERATCOM"><path fill="currentColor" d="${WORD_D}"/></svg>`;
 
@@ -191,7 +195,7 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
         : `<input class="in" type="${o.type || 'text'}" value="${esc(val)}" ${attrs}>`;
     return `<div class="field ${err ? 'bad' : ''}"><label for="${id}">${esc(label)}</label>${input}${o.hint ? `<span class="hint">${esc(o.hint)}</span>` : ''}${err ? `<span class="err">${esc(err)}</span>` : ''}</div>`;
   }
-  const govOptions = (sel) => `<option value="">${esc(t('choose'))}</option>` + GOVS.map((g) => `<option value="${g[0]}" ${sel === g[0] ? 'selected' : ''}>${esc(S.lang === 'ar' ? g[1] : g[2])}</option>`).join('');
+  const zoneOptions = (sel) => `<option value="">${esc(t('choose'))}</option>` + zones().map((z) => `<option value="${esc(z.id)}" ${sel === z.id ? 'selected' : ''}>${esc(L(z, 'name'))}${Number(z.fee) > 0 ? ' — ' + esc(money(z.fee)) : ''}</option>`).join('');
   const qtyCtl = (v, k, id = '', cls = '') => `<div class="qty ${cls}"><button type="button" data-act="q-" data-k="${k}" data-id="${esc(id)}" aria-label="−">${ic('minus')}</button><input inputmode="numeric" value="${v}" data-qty="${k}" data-id="${esc(id)}" aria-label="${esc(t('qty'))}"><button type="button" data-act="q+" data-k="${k}" data-id="${esc(id)}" aria-label="+">${ic('plus')}</button></div>`;
   const statusChip = (s) => `<span class="st ${esc(s)}">${esc(t('status_' + s))}</span>`;
   const empty = (icon, title, sub = '', action = '') => `<div class="empty">${ic(icon)}<h3>${esc(title)}</h3>${sub ? `<p>${esc(sub)}</p>` : ''}${action}</div>`;
@@ -446,10 +450,11 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
       ${rel.length ? `<div style="margin-top:56px"><div class="sh"><h2>${esc(t('related'))}</h2></div><div class="grid">${rel.map(card).join('')}</div></div>` : ''}
     </div>`;
   }
-  const deliveryFee = (method) => (method === 'pickup' ? 0 : Number(S.settings.deliveryFee) || 0);
-  function summary(lines, method, withBtn) {
-    const sub = lines.reduce((a, x) => a + x.qty * x.p.price, 0), fee = deliveryFee(method), n = lines.reduce((a, x) => a + x.qty, 0);
-    const feeTxt = method === 'pickup' ? t('pickup_free') : fee ? money(fee) : t('delivery_tbd');
+  const deliveryFee = (method, area) => (method === 'pickup' ? 0 : Number(zoneOf(area)?.fee) || 0);
+  function summary(lines, method, withBtn, area) {
+    const sub = lines.reduce((a, x) => a + x.qty * x.p.price, 0), fee = deliveryFee(method, area), n = lines.reduce((a, x) => a + x.qty, 0);
+    const byArea = !area && zones().some((z) => Number(z.fee) > 0);
+    const feeTxt = method === 'pickup' ? t('pickup_free') : fee ? money(fee) : byArea ? t('delivery_by_area') : t('delivery_tbd');
     return `<aside class="sum"><h3>${esc(t('order_summary'))}</h3>
       ${withBtn ? '' : lines.map(({ p, qty }) => `<div class="mi"><span class="ph">${img(p.images[0], 'thumb', '')}</span><div>${esc(pname(p))}<div class="q">${qty} × ${esc(money(p.price))}</div></div><b class="nowrap">${esc(money(qty * p.price))}</b></div>`).join('')}
       <div class="ln"><span>${esc(t('subtotal'))} · ${esc(t('items_n', { n }))}</span><b>${esc(money(sub))}</b></div>
@@ -487,13 +492,13 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
         <div class="field"><span class="lbl">${esc(t('method'))}</span><div class="rcs">
           <label class="rc"><input type="radio" name="method" value="delivery" ${m === 'delivery' ? 'checked' : ''}><span>${ic('truck')}${esc(t('m_delivery'))}</span></label>
           <label class="rc"><input type="radio" name="method" value="pickup" ${m === 'pickup' ? 'checked' : ''}><span>${ic('store')}${esc(t('m_pickup'))}</span></label></div></div>
-        ${m === 'delivery' ? `${field('gov', t('gov'), f.gov, { errs: co.errs, options: govOptions(f.gov), pre: 'co' })}${field('address', t('address'), f.address, { errs: co.errs, area: true, rows: 2, ph: t('address_ph'), auto: 'street-address', pre: 'co' })}` : ''}
+        ${m === 'delivery' ? `<div class="row2">${field('area', t('area'), f.area, { errs: co.errs, options: zoneOptions(f.area), pre: 'co' })}${field('city', t('city'), f.city, { errs: co.errs, ph: t('city_ph'), auto: 'address-level2', pre: 'co' })}</div>${field('address', t('address'), f.address, { errs: co.errs, area: true, rows: 2, ph: t('address_ph'), auto: 'street-address', pre: 'co' })}` : ''}
         ${field('notes', t('notes'), f.notes, { area: true, rows: 2, ph: t('notes_ph'), pre: 'co' })}
         <div class="note">${ic('chat')}<span>${esc(t('wa_note'))}</span></div>
         <button class="btn btn-wa btn-block" type="submit" style="margin-top:16px" ${co.busy ? 'disabled' : ''}>${ic('chat')}${esc(co.busy ? t('sending') : t('send_whatsapp'))}</button>
       </form>`;
     }
-    return `<div class="wrap band"><div class="pagehead"><h1>${esc(t('checkout'))}</h1></div><div class="two"><div>${left}</div>${summary(lines, m, false)}</div></div>`;
+    return `<div class="wrap band"><div class="pagehead"><h1>${esc(t('checkout'))}</h1></div><div class="two"><div>${left}</div>${summary(lines, m, false, f.area)}</div></div>`;
   }
   function vDone() {
     const o = S.lastOrder;
@@ -534,7 +539,7 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
       <div class="acc">
         <form class="panel" data-form="profile" novalidate><h2 style="margin-bottom:14px">${esc(t('profile'))}</h2>
           ${field('name', t('full_name'), u.name, { auto: 'name', pre: 'pf' })}${field('phone', t('phone'), u.phone, { type: 'tel', dir: 'ltr', ph: t('phone_ph'), pre: 'pf' })}
-          ${field('gov', t('gov'), u.gov, { options: govOptions(u.gov), pre: 'pf' })}${field('address', t('address'), u.address, { area: true, rows: 2, ph: t('address_ph'), pre: 'pf' })}
+          <div class="row2">${field('area', t('area'), u.area, { options: zoneOptions(u.area), pre: 'pf' })}${field('city', t('city'), u.city, { ph: t('city_ph'), pre: 'pf' })}</div>${field('address', t('address'), u.address, { area: true, rows: 2, ph: t('address_ph'), pre: 'pf' })}
           <button class="btn btn-red" type="submit">${esc(t('save'))}</button></form>
         <div class="panel"><h2 style="margin-bottom:6px">${esc(t('my_orders'))}</h2>
           ${o === null ? `<div class="sk" style="height:120px;margin-top:10px"></div>` : o.length ? o.map((x) => `<div class="orow"><div><div class="c">${esc(x.code)}</div><div class="d">${esc(fmtDate(x.createdAt))} · ${esc(t('items_n', { n: x.count || x.items?.length || 0 }))}</div></div><div style="text-align:end">${statusChip(x.status || 'new')}<div class="nowrap" style="font-weight:700;margin-top:4px">${esc(money(x.total))}</div></div></div>`).join('') : `<p class="muted">${esc(t('no_orders'))}</p>`}
@@ -560,7 +565,8 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     const feeTxt = o.method === 'pickup' ? t('m_pickup') : o.deliveryFee ? money(o.deliveryFee) : t('delivery_tbd');
     L2.push('', V('w_subtotal', money(o.subtotal)), V('w_delivery', feeTxt), V('w_total', money(o.total)), '', t('w_customer'),
       V('w_name', o.customer.name), V('w_phone', o.customer.phone), V('w_method', o.method === 'pickup' ? t('m_pickup') : t('m_delivery')));
-    if (o.customer.gov) L2.push(V('w_gov', o.customer.gov));
+    if (o.customer.area) L2.push(V('w_area', o.customer.area));
+    if (o.customer.city) L2.push(V('w_city', o.customer.city));
     if (o.customer.address) L2.push(V('w_address', o.customer.address));
     if (o.customer.notes) L2.push(V('w_notes', o.customer.notes));
     L2.push('', t('w_end'));
@@ -573,7 +579,8 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     if (!f.name || f.name.trim().length < 2) errs.name = t('err_required');
     if (!validPhone(f.phone)) errs.phone = f.phone ? t('err_phone') : t('err_required');
     if (co.method === 'delivery') {
-      if (!f.gov) errs.gov = t('err_required');
+      if (!f.area) errs.area = t('err_required');
+      if (!f.city || f.city.trim().length < 2) errs.city = t('err_required');
       if (!f.address || f.address.trim().length < 3) errs.address = t('err_required');
     }
     co.errs = errs;
@@ -582,12 +589,13 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     if (!lines.length) return;
     const items = lines.map(({ p, qty }) => ({ id: p.id, name: pname(p).slice(0, 160), brand: String(p.brand || '').slice(0, 40), price: p.price, qty }));
     const subtotal = Math.round(items.reduce((a, x) => a + x.price * x.qty, 0) * 100) / 100;
-    const fee = deliveryFee(co.method);
+    const fee = deliveryFee(co.method, f.area);
     const order = {
       items, count: items.reduce((a, x) => a + x.qty, 0), subtotal, deliveryFee: fee, total: Math.round((subtotal + fee) * 100) / 100,
       customer: {
         name: f.name.trim().slice(0, 80), phone: cleanPhone(f.phone).slice(0, 25),
-        gov: co.method === 'delivery' ? govName(f.gov).slice(0, 40) : '', address: co.method === 'delivery' ? f.address.trim().slice(0, 300) : '',
+        area: co.method === 'delivery' ? zoneName(f.area).slice(0, 60) : '', city: co.method === 'delivery' ? f.city.trim().slice(0, 60) : '',
+        address: co.method === 'delivery' ? f.address.trim().slice(0, 300) : '',
         notes: (f.notes || '').trim().slice(0, 500),
       },
       method: co.method, lang: S.lang,
@@ -600,9 +608,9 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     }
     const url = waLink(waMessage({ ...order, code }));
     S.lastOrder = { code, url }; LS.set('ct_last', S.lastOrder);
-    if (!S.user) LS.set('ct_guest', { name: f.name, phone: cleanPhone(f.phone), gov: f.gov || '', address: f.address || '' });
-    if (S.user && (!S.user.phone || !S.user.gov || !S.user.address || !S.user.name)) {
-      S.store.saveProfile({ name: S.user.name || f.name, phone: S.user.phone || f.phone, gov: S.user.gov || f.gov || '', address: S.user.address || f.address || '' }).catch(() => {});
+    if (!S.user) LS.set('ct_guest', { name: f.name, phone: cleanPhone(f.phone), area: f.area || '', city: f.city || '', address: f.address || '' });
+    if (S.user && ['name', 'phone', 'area', 'city', 'address'].some((k) => !S.user[k])) {
+      S.store.saveProfile({ name: S.user.name || f.name, phone: S.user.phone || cleanPhone(f.phone), area: S.user.area || f.area || '', city: S.user.city || f.city || '', address: S.user.address || f.address || '' }).catch(() => {});
     }
     S.cart = S.cart.filter((it) => !items.some((x) => x.id === it.id)); saveCart();
     co.busy = false; co.errs = {}; f.notes = ''; S.myOrders = null;
@@ -763,7 +771,7 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
         <span class="c ltr">${esc(o.code)}</span>${statusChip(o.status || 'new')}<span class="muted small">${esc(fmtDate(o.createdAt))} ${esc(fmtTime(o.createdAt))}</span>
         <span class="sp"></span><b class="nowrap">${esc(money(o.total))}</b></div>
       <div class="top2" style="margin-top:6px"><span><b>${esc(c.name)}</b> · <span class="ltr">${esc(c.phone)}</span></span>
-        <span class="muted small">${esc(o.method === 'pickup' ? t('m_pickup') : t('m_delivery'))}${c.gov ? ' · ' + esc(c.gov) : ''} · ${esc(o.uid ? t('member_order') : t('guest_order'))}</span></div>
+        <span class="muted small">${esc(o.method === 'pickup' ? t('m_pickup') : t('m_delivery'))}${c.area ? ' · ' + esc(c.area) : ''}${c.city ? ' · ' + esc(c.city) : ''} · ${esc(o.uid ? t('member_order') : t('guest_order'))}</span></div>
       <details><summary>${esc(t('order_items'))} (${esc(t('items_n', { n: o.count || 0 }))})</summary><div class="lines">
         ${(o.items || []).map((it) => `<div><span>${esc(it.qty)} × ${esc(it.name)}</span><span class="nowrap">${esc(money(it.qty * it.price))}</span></div>`).join('')}
         ${c.address ? `<div><span class="muted">${esc(t('address'))}: ${esc(c.address)}</span></div>` : ''}${c.notes ? `<div><span class="muted">${esc(t('notes'))}: ${esc(c.notes)}</span></div>` : ''}
@@ -784,20 +792,21 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
   function aCustomers() {
     const C = S.adm.customers;
     return `${aHead(t('customers'))}${C === null ? loadingBox() : !C.length ? `<div class="card">${empty('users', t('customers_empty'))}</div>`
-      : `<div class="card"><table class="tbl stack"><thead><tr><th>${esc(t('full_name'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('email'))}</th><th>${esc(t('gov'))}</th><th>${esc(t('date'))}</th></tr></thead><tbody>
-        ${C.map((c) => `<tr><td class="nmc">${esc(c.name || '—')}</td><td>${c.phone ? `<a class="linkbtn ltr" href="${esc(waLink(S.lang === 'ar' ? 'مرحباً ' + (c.name || '') : 'Hello ' + (c.name || ''), c.phone))}" target="_blank" rel="noopener">${esc(c.phone)}</a>` : '—'}</td><td class="ltr">${esc(c.email || '—')}</td><td>${esc(govName(c.gov) || '—')}</td><td class="nowrap">${esc(fmtDate(c.createdAt))}</td></tr>`).join('')}
+      : `<div class="card"><table class="tbl stack"><thead><tr><th>${esc(t('full_name'))}</th><th>${esc(t('phone'))}</th><th>${esc(t('email'))}</th><th>${esc(t('area'))}</th><th>${esc(t('date'))}</th></tr></thead><tbody>
+        ${C.map((c) => `<tr><td class="nmc">${esc(c.name || '—')}</td><td>${c.phone ? `<a class="linkbtn ltr" href="${esc(waLink(S.lang === 'ar' ? 'مرحباً ' + (c.name || '') : 'Hello ' + (c.name || ''), c.phone))}" target="_blank" rel="noopener">${esc(c.phone)}</a>` : '—'}</td><td class="ltr">${esc(c.email || '—')}</td><td>${esc([zoneName(c.area), c.city].filter(Boolean).join(' · ') || '—')}</td><td class="nowrap">${esc(fmtDate(c.createdAt))}</td></tr>`).join('')}
       </tbody></table></div>`}`;
   }
   function aSettings() {
-    if (!S.setForm) S.setForm = { ...S.settings };
+    if (!S.setForm) S.setForm = { ...S.settings, zones: zones().map((z) => ({ ...z })) };
     const s = S.setForm, F = (k, label, o = {}) => field(k, label, s[k] ?? '', { pre: 'st', ...o });
     return `${aHead(t('settings'))}<form class="setg" data-form="settings" novalidate>
       <div class="card"><h3>${esc(t('store_info'))}</h3>
         <div class="row2">${F('whatsapp', t('whatsapp_number'), { dir: 'ltr', type: 'tel', hint: t('whatsapp_hint') })}${F('phone', t('store_phone'), { dir: 'ltr', type: 'tel' })}</div>
-        <div class="row2">${F('email', t('email'), { dir: 'ltr', type: 'email' })}${F('deliveryFee', t('delivery_fee'), { type: 'number', extra: 'min="0" step="0.5" inputmode="decimal"', hint: t('delivery_fee_hint') })}</div>
+        <div class="row2">${F('email', t('email'), { dir: 'ltr', type: 'email' })}<div class="row2">${F('currency_ar', t('currency_ar'))}${F('currency_en', t('currency_en'), { dir: 'ltr' })}</div></div>
         <div class="row2">${F('address_ar', t('address_ar'))}${F('address_en', t('address_en'), { dir: 'ltr' })}</div>
         <div class="row2">${F('hours_ar', t('hours_ar'))}${F('hours_en', t('hours_en'), { dir: 'ltr' })}</div>
         <div class="row2">${F('announce_ar', t('announce_ar'))}${F('announce_en', t('announce_en'), { dir: 'ltr' })}</div></div>
+      <div class="card"><h3>${esc(t('zones'))}</h3><p class="hint" style="margin:-6px 0 14px">${esc(t('zones_hint'))}</p><div data-zones>${zonesEditor()}</div></div>
       <div class="card"><h3>${esc(t('hero'))}</h3>
         <div class="row2">${F('heroTitle_ar', t('hero_title_ar'))}${F('heroTitle_en', t('hero_title_en'), { dir: 'ltr' })}</div>
         <div class="row2">${F('heroText_ar', t('hero_text_ar'), { area: true })}${F('heroText_en', t('hero_text_en'), { area: true, dir: 'ltr' })}</div>
@@ -806,6 +815,14 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
         <div class="row2">${F('instagram', 'Instagram', { dir: 'ltr', type: 'url', ph: 'https://instagram.com/…' })}${F('facebook', 'Facebook', { dir: 'ltr', type: 'url', ph: 'https://facebook.com/…' })}</div>
         <div class="row2">${F('tiktok', 'TikTok', { dir: 'ltr', type: 'url', ph: 'https://tiktok.com/@…' })}</div></div>
       <div><button class="btn btn-red" type="submit">${esc(t('save_settings'))}</button></div></form>`;
+  }
+  function zonesEditor() {
+    return S.setForm.zones.map((z, i) => `<div class="zrow">
+        <input class="in" data-zi="${i}" data-zk="name_ar" value="${esc(z.name_ar)}" placeholder="${esc(t('zone_ar'))}" aria-label="${esc(t('zone_ar'))}">
+        <input class="in" data-zi="${i}" data-zk="name_en" value="${esc(z.name_en)}" placeholder="${esc(t('zone_en'))}" aria-label="${esc(t('zone_en'))}" dir="ltr">
+        <label class="fee"><input class="in" data-zi="${i}" data-zk="fee" value="${esc(z.fee ?? 0)}" type="number" min="0" step="1" inputmode="decimal" dir="ltr" aria-label="${esc(t('fee'))}"><span>${esc(cur())}</span></label>
+        <button type="button" class="ibtn" data-act="zdel" data-i="${i}" aria-label="${esc(t('remove_zone'))}" title="${esc(t('remove_zone'))}">${ic('trash')}</button>
+      </div>`).join('') + `<button type="button" class="btn btn-line btn-sm" data-act="zadd">${ic('plus')}${esc(t('add_zone'))}</button>`;
   }
   function heroPick() {
     const ref = S.setForm.heroImage;
@@ -928,7 +945,11 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     readForm(form, S.setForm);
     const s = { ...S.setForm };
     const data = {};
-    Object.keys(DEFAULT_SETTINGS).forEach((k) => { if (k in s) data[k] = typeof DEFAULT_SETTINGS[k] === 'number' ? Math.max(0, Number(digits(s[k])) || 0) : String(s[k] ?? '').trim(); });
+    Object.keys(DEFAULT_SETTINGS).forEach((k) => { if (k !== 'zones' && k in s) data[k] = typeof DEFAULT_SETTINGS[k] === 'number' ? Math.max(0, Number(digits(s[k])) || 0) : String(s[k] ?? '').trim(); });
+    data.zones = (s.zones || []).map((z) => ({
+      id: z.id || 'z' + Math.random().toString(36).slice(2, 8), name_ar: String(z.name_ar || '').trim().slice(0, 60), name_en: String(z.name_en || '').trim().slice(0, 60),
+      fee: Math.max(0, Math.round((Number(digits(z.fee)) || 0) * 100) / 100),
+    })).filter((z) => z.name_ar || z.name_en);
     data.whatsapp = waNumber(data.whatsapp) || DEFAULT_SETTINGS.whatsapp;
     ['instagram', 'facebook', 'tiktok'].forEach((k) => { if (data[k] && !/^https:\/\//.test(data[k])) data[k] = 'https://' + data[k].replace(/^http:\/\//, ''); });
     busy(btn, true);
@@ -1070,6 +1091,8 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
         break;
       }
       case 'herodel': S.setForm.heroImage = ''; $('[data-hero]').innerHTML = heroPick(); break;
+      case 'zadd': S.setForm.zones.push({ id: 'z' + Date.now().toString(36), name_ar: '', name_en: '', fee: 0 }); $('[data-zones]').innerHTML = zonesEditor(); $$('[data-zk=name_ar]').pop()?.focus(); break;
+      case 'zdel': S.setForm.zones.splice(Number(a.dataset.i), 1); $('[data-zones]').innerHTML = zonesEditor(); break;
       default: break;
     }
   });
@@ -1112,7 +1135,7 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     else if (kind === 'profile') {
       const d = {}; readForm(form, d);
       const btn = form.querySelector('[type=submit]'); busy(btn, true);
-      try { await S.store.saveProfile({ name: d.name, phone: cleanPhone(d.phone), gov: d.gov, address: d.address }); toast(t('saved')); } catch (err) { toast(errMsg(err), null, 'err'); }
+      try { await S.store.saveProfile({ name: d.name, phone: cleanPhone(d.phone), area: d.area, city: d.city, address: d.address }); toast(t('saved')); } catch (err) { toast(errMsg(err), null, 'err'); }
       busy(btn, false);
     } else if (kind === 'settings') saveSettings(form, form.querySelector('[type=submit]'));
   });
@@ -1144,11 +1167,12 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
     if (f && f.dataset.form === 'checkout' && el.name && el.name !== 'method') S.co.form[el.name] = el.value;
     if (f && (f.dataset.form === 'login' || f.dataset.form === 'register') && el.name) S.auth.form[el.name] = el.value;
     if (f && f.dataset.form === 'settings' && el.name && S.setForm) S.setForm[el.name] = el.value;
+    if (el.dataset.zi !== undefined && S.setForm) { const z = S.setForm.zones[Number(el.dataset.zi)]; if (z) z[el.dataset.zk] = el.value; }
   });
   document.addEventListener('change', async (e) => {
     const el = e.target;
     clearErr(el);
-    if (el.name === 'gov' && el.closest('form[data-form=checkout]')) S.co.form.gov = el.value;
+    if (el.name === 'area' && el.closest('form[data-form=checkout]')) { S.co.form.area = el.value; renderView(); return; }
     if (el.dataset.filter === 'brand') { S.brand = el.value; renderView(); }
     if (el.dataset.filter === 'sort') { S.sort = el.value; renderView(); }
     if (el.dataset.filter === 'stock') { S.stockOnly = el.checked; renderView(); }
@@ -1213,7 +1237,7 @@ import { MARK_D, WORD_D, WORD_VB } from './brand.js';
         if (changed) { S.myOrders = null; S.adm.prods = null; S.adm.orders = null; S.adm.customers = null; }
         if (u && changed) {
           const f = S.co.form;
-          ['name', 'phone', 'gov', 'address'].forEach((k) => { if (u[k]) f[k] = u[k]; });
+          ['name', 'phone', 'area', 'city', 'address'].forEach((k) => { if (u[k]) f[k] = u[k]; });
         }
         if (!u && changed) S.co.form = { ...LS.get('ct_guest', {}), notes: '' };
         renderView();

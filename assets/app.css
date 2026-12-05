@@ -415,6 +415,10 @@ select.in{appearance:none;padding-inline-end:42px;background:var(--card) url("da
 .setg .card{padding:20px 22px}
 .setg h3{font-size:22px;margin-bottom:14px}
 .herop{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.zrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 120px 44px;gap:8px;align-items:center;margin-bottom:8px}
+.zrow .fee{position:relative;display:block}
+.zrow .fee .in{padding-right:34px}
+.zrow .fee span{position:absolute;right:13px;top:50%;translate:0 -50%;color:var(--ink3);font-weight:600;pointer-events:none}
 .herop .it{width:150px;aspect-ratio:4/3}
 
 /* responsive */
@@ -466,4 +470,6 @@ select.in{appearance:none;padding-inline-end:42px;background:var(--card) url("da
   .tbl.stack td.num{text-align:start!important}
   .tbl.stack .rowacts{justify-content:flex-start}
   .tools .in,.tools select.in{max-width:none;flex:1 1 100%}
+  .zrow{grid-template-columns:minmax(0,1fr) 96px 44px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .zrow [data-zk=name_ar]{grid-column:1;grid-row:1}.zrow .fee{grid-column:2;grid-row:1}.zrow .ibtn{grid-column:3;grid-row:1}.zrow [data-zk=name_en]{grid-column:1/-1;grid-row:2}
 }

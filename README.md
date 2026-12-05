@@ -1,6 +1,8 @@
 # CAMERATCOM — متجر معدات التصوير
 
-متجر إلكتروني بالعربي والإنجليزي، وضع فاتح وداكن، ولوحة أدمن لإضافة المنتجات والأقسام. الشراء يتم عبر **واتساب**: العميل يختار منتجاته، يدخل اسمه ورقمه، وبتنفتح محادثة واتساب على رقم المتجر (`0798313778`) فيها ملخص الطلب كامل.
+متجر إلكتروني بالعربي والإنجليزي، وضع فاتح وداكن، ولوحة أدمن لإضافة المنتجات والأقسام. الشراء يتم عبر **واتساب**: العميل يختار منتجاته، يدخل اسمه ورقمه ومنطقة التوصيل، وبتنفتح محادثة واتساب على رقم المتجر (`+962 79 831 3778`) فيها ملخص الطلب كامل.
+
+المتجر مضبوط لفلسطين: الأسعار بالشيكل (₪)، ومناطق التوصيل الافتراضية الضفة الغربية والقدس والداخل، ولكل منطقة رسوم بتحددها من لوحة الأدمن.
 
 - **الاستضافة:** GitHub Pages (مجانية)
 - **قاعدة البيانات وتسجيل الدخول:** Firebase — Firestore + Authentication (الخطة المجانية Spark)
@@ -18,7 +20,7 @@
 - صفحة كل المنتجات وصفحة لكل قسم، بحث عربي/إنجليزي، فلترة بالماركة والتوفر، ترتيب بالسعر
 - صفحة المنتج: معرض صور، السعر والخصم، الحالة (متوفر / عند الطلب / غير متوفر)، الكمية، الوصف والمواصفات، منتجات مشابهة، استفسار عبر واتساب
 - السلة والمفضلة (محفوظة بالمتصفح)
-- إتمام الطلب: **تسجيل دخول أو متابعة كضيف** ← الاسم والرقم وطريقة الاستلام (توصيل/استلام من المحل) والمحافظة والعنوان ← رسالة واتساب جاهزة برقم طلب
+- إتمام الطلب: **تسجيل دخول أو متابعة كضيف** ← الاسم والرقم وطريقة الاستلام (توصيل/استلام من المحل) ومنطقة التوصيل والمدينة والعنوان ← رسالة واتساب جاهزة برقم طلب ورسوم التوصيل حسب المنطقة
 - حساب العميل: تسجيل بالإيميل أو Google، حفظ البيانات، سجل الطلبات، استعادة كلمة المرور
 - عربي (RTL) وإنجليزي، وضع فاتح وداكن، ويشتغل على الجوال
 
@@ -28,7 +30,7 @@
 - الأقسام: إضافة/تعديل/حذف، أيقونة، ترتيب، وزر "أقسام جاهزة"
 - الطلبات: كل الطلبات اللي انبعتت عبر واتساب مع حالتها (جديد/مؤكد/مكتمل/ملغي) وزر مراسلة العميل
 - العملاء المسجلين
-- الإعدادات: رقم واتساب الطلبات، رقم الهاتف، العنوان، ساعات العمل، شريط الإعلان، نص وصورة الواجهة، رسوم التوصيل، روابط التواصل الاجتماعي
+- الإعدادات: رقم واتساب الطلبات، رقم الهاتف، العملة، **مناطق التوصيل ورسوم كل منطقة** (إضافة/حذف مناطق)، العنوان، ساعات العمل، شريط الإعلان، نص وصورة الواجهة، روابط التواصل الاجتماعي
 
 ---
 
@@ -53,7 +55,7 @@
 أول حساب بينعمل من هالصفحة بصير هو الأدمن (وبعدها ما حدا بقدر ياخذ الصلاحية).
 
 ### 4) أضف المتجر
-من لوحة الأدمن: **الأقسام ← إضافة أقسام جاهزة** (أو أقسامك)، بعدين **المنتجات ← إضافة منتج**، وراجع **الإعدادات** (رقم واتساب الطلبات افتراضياً `962798313778`).
+من لوحة الأدمن: **الأقسام ← إضافة أقسام جاهزة** (أو أقسامك)، بعدين **المنتجات ← إضافة منتج**، وراجع **الإعدادات**: رقم واتساب الطلبات (افتراضياً `962798313778`) ورسوم التوصيل لكل منطقة.
 
 ---
 
@@ -86,4 +88,4 @@ python3 -m http.server 8000
 ---
 
 ### English summary
-Bilingual (Arabic/English) camera-gear store with light/dark mode, customer sign-in or guest checkout, and an admin panel for products, categories, orders, customers and settings. Checkout sends an order summary to the shop's WhatsApp (`962798313778`). Hosted on GitHub Pages, data in Firebase (Firestore + Auth, free Spark plan; product images are compressed client-side and stored in Firestore). Setup: enable Pages, create a Firebase project (Email/Password + Google auth, authorized domain `<user>.github.io`, Firestore with `firestore.rules`), paste the web config into `firebase-config.js`, then open `#admin` and create the first (admin) account.
+Bilingual (Arabic/English) camera-gear store with light/dark mode, customer sign-in or guest checkout, and an admin panel for products, categories, orders, customers and settings. Set up for Palestine: prices in shekels (₪), delivery areas (West Bank, Jerusalem, 48 areas) with a fee per area, editable by the admin. Checkout sends an order summary to the shop's WhatsApp (`+962 79 831 3778`). Hosted on GitHub Pages, data in Firebase (Firestore + Auth, free Spark plan; product images are compressed client-side and stored in Firestore). Setup: enable Pages, create a Firebase project (Email/Password + Google auth, authorized domain `<user>.github.io`, Firestore with `firestore.rules`), paste the web config into `firebase-config.js`, then open `#admin` and create the first (admin) account.

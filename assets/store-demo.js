@@ -3,7 +3,7 @@
 import { DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_SETTINGS } from './demo-data.js';
 import { DEFAULT_SETTINGS } from './i18n.js';
 
-const KEY = 'ct_demo_v1', SKEY = 'ct_demo_uid';
+const KEY = 'ct_demo_v2', SKEY = 'ct_demo_uid';
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
@@ -13,7 +13,7 @@ const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const err = (code) => Object.assign(new Error(code), { code });
 export const makeCode = () => 'CT-' + Array.from({ length: 5 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 31)]).join('');
-const PROFILE = ['name', 'phone', 'gov', 'address'];
+const PROFILE = ['name', 'phone', 'area', 'city', 'address'];
 
 async function hash(s) {
   try {
@@ -32,7 +32,7 @@ export async function createDemoStore() {
       settings: { ...DEFAULT_SETTINGS, ...DEMO_SETTINGS }, categories: clone(DEMO_CATEGORIES), products: clone(DEMO_PRODUCTS),
       orders: [], users: [], media: {}, admins: ['admin'],
     };
-    db.users.push({ uid: 'admin', name: 'CAMERATCOM', email: 'admin@cameratcom.com', phone: '0798313778', pass: await hash('admin123'), createdAt: Date.now() });
+    db.users.push({ uid: 'admin', name: 'CAMERATCOM', email: 'admin@cameratcom.com', phone: '962798313778', pass: await hash('admin123'), createdAt: Date.now() });
   }
   let quotaHit = false;
   const persist = () => {
@@ -43,7 +43,7 @@ export async function createDemoStore() {
   const listeners = new Set();
   let current = db.users.find((u) => u.uid === ls.get(SKEY)) || null;
   const pub = (u) => (u ? {
-    uid: u.uid, name: u.name || '', email: u.email || '', phone: u.phone || '', gov: u.gov || '', address: u.address || '',
+    uid: u.uid, name: u.name || '', email: u.email || '', phone: u.phone || '', area: u.area || '', city: u.city || '', address: u.address || '',
     isAdmin: db.admins.includes(u.uid), provider: 'password',
   } : null);
   const emit = () => { const u = pub(current); listeners.forEach((f) => f(u)); };
@@ -152,7 +152,7 @@ export async function createDemoStore() {
     async listCustomers() {
       need();
       return db.users.filter((u) => !db.admins.includes(u.uid))
-        .map((u) => ({ uid: u.uid, name: u.name, email: u.email, phone: u.phone, gov: u.gov || '', address: u.address || '', createdAt: u.createdAt }));
+        .map((u) => ({ uid: u.uid, name: u.name, email: u.email, phone: u.phone, area: u.area || '', city: u.city || '', address: u.address || '', createdAt: u.createdAt }));
     },
   };
 }

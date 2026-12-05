@@ -24,10 +24,11 @@ service cloud.firestore {
         && d.createdAt == request.time
         && (d.uid == null || (signedIn() && d.uid == request.auth.uid))
         && d.customer is map
-        && d.customer.keys().hasOnly(['name', 'phone', 'gov', 'address', 'notes'])
+        && d.customer.keys().hasOnly(['name', 'phone', 'area', 'city', 'address', 'notes'])
         && str(d.customer.name, 80) && d.customer.name.size() > 1
         && str(d.customer.phone, 25) && d.customer.phone.size() >= 7
-        && str(d.customer.get('gov', ''), 40)
+        && str(d.customer.get('area', ''), 60)
+        && str(d.customer.get('city', ''), 60)
         && str(d.customer.get('address', ''), 300)
         && str(d.customer.get('notes', ''), 500);
     }
@@ -68,11 +69,12 @@ service cloud.firestore {
     match /users/{uid} {
       allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
       allow create, update: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'gov', 'address', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'area', 'city', 'address', 'createdAt', 'updatedAt'])
         && str(request.resource.data.get('name', ''), 80)
         && str(request.resource.data.get('phone', ''), 25)
         && str(request.resource.data.get('email', ''), 120)
-        && str(request.resource.data.get('gov', ''), 40)
+        && str(request.resource.data.get('area', ''), 40)
+        && str(request.resource.data.get('city', ''), 60)
         && str(request.resource.data.get('address', ''), 300);
       allow delete: if isAdmin();
     }

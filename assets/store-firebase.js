@@ -68,7 +68,7 @@ export async function createFirebaseStore(cfg, { useEmulators = false } = {}) {
     try { isAdmin = ((await loadAdmins()) || []).includes(u.uid); } catch { /* ignore */ }
     return {
       uid: u.uid, name: prof.name || u.displayName || '', email: u.email || prof.email || '', phone: prof.phone || '',
-      gov: prof.gov || '', address: prof.address || '', isAdmin,
+      area: prof.area || '', city: prof.city || '', address: prof.address || '', isAdmin,
       provider: (u.providerData[0] && u.providerData[0].providerId) || 'password',
     };
   }
@@ -146,7 +146,7 @@ export async function createFirebaseStore(cfg, { useEmulators = false } = {}) {
     async saveProfile(data) {
       const u = auth.currentUser; if (!u) throw err('permission-denied');
       const clean = {};
-      ['name', 'phone', 'gov', 'address'].forEach((k) => { if (k in data) clean[k] = String(data[k] || ''); });
+      ['name', 'phone', 'area', 'city', 'address'].forEach((k) => { if (k in data) clean[k] = String(data[k] || ''); });
       await F.setDoc(d('users', u.uid), { ...clean, updatedAt: F.serverTimestamp() }, { merge: true });
       return refresh();
     },
