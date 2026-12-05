@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// CAMERATCOM — Firestore security rules.
+// Paste this whole file in Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function adminsPath() { return /databases/$(database)/documents/meta/admins; }
+    function isAdmin() {
+      return signedIn() && exists(adminsPath()) && request.auth.uid in get(adminsPath()).data.uids;
+    }
+    function str(v, max) { return v is string && v.size() <= max; }
+
+    function validOrder(d) {
+      return d.keys().hasOnly(['code', 'items', 'count', 'subtotal', 'deliveryFee', 'total', 'customer', 'method', 'lang', 'uid', 'status', 'createdAt'])
+        && str(d.code, 12)
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 60
+        && d.count is int && d.count > 0 && d.count <= 999
+        && d.subtotal is number && d.total is number && d.deliveryFee is number
+        && d.method in ['delivery', 'pickup']
+        && d.lang in ['ar', 'en']
+        && d.status == 'new'
+        && d.createdAt == request.time
+        && (d.uid == null || (signedIn() && d.uid == request.auth.uid))
+        && d.customer is map
+        && d.customer.keys().hasOnly(['name', 'phone', 'gov', 'address', 'notes'])
+        && str(d.customer.name, 80) && d.customer.name.size() > 1
+        && str(d.customer.phone, 25) && d.customer.phone.size() >= 7
+        && str(d.customer.get('gov', ''), 40)
+        && str(d.customer.get('address', ''), 300)
+        && str(d.customer.get('notes', ''), 500);
+    }
+
+    // List of admin user IDs. The FIRST signed-in user to create it becomes the store admin.
+    match /meta/admins {
+      allow get: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uids'])
+        && request.resource.data.uids == [request.auth.uid];
+      allow update: if isAdmin() && request.resource.data.uids is list && request.resource.data.uids.size() > 0;
+      allow delete: if false;
+    }
+
+    // Public catalog: everyone reads, only the admin writes.
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /products/{id} {
+      allow read: if resource.data.visible == true || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /media/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /thumbs/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Customer profiles: each customer manages their own; the admin can read them.
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'gov', 'address', 'createdAt', 'updatedAt'])
+        && str(request.resource.data.get('name', ''), 80)
+        && str(request.resource.data.get('phone', ''), 25)
+        && str(request.resource.data.get('email', ''), 120)
+        && str(request.resource.data.get('gov', ''), 40)
+        && str(request.resource.data.get('address', ''), 300);
+      allow delete: if isAdmin();
+    }
+
+    // Orders: anyone (guest or customer) can send one; customers read their own; the admin manages all.
+    match /orders/{id} {
+      allow create: if validOrder(request.resource.data);
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin();
+    }
+  }
+}
