@@ -1,12 +1,14 @@
 // ─────────────────────────────────────────────────────────────
 //  CAMERATCOM — Firebase connection
+//  This branch (gh-pages) is the public demo: apiKey is left empty on purpose, so the store runs on
+//  its sample products. The real store's settings are on the main branch.
 //  Paste your Firebase web app config here
 //  (Firebase console → Project settings → Your apps → Web app → SDK setup and configuration → Config).
 //  While apiKey is empty the store runs in DEMO mode with sample products saved in the browser only.
 //  These values identify the project; they are not secret. Access is protected by firestore.rules.
 // ─────────────────────────────────────────────────────────────
 export const firebaseConfig = {
-  apiKey: "AIzaSyBIUW27hMRf3spPG7aLOSF7LaiYQCiV1Vw",
+  apiKey: "",
   authDomain: "cameratcom.firebaseapp.com",
   projectId: "cameratcom",
   storageBucket: "cameratcom.firebasestorage.app",
